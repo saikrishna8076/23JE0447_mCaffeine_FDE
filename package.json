@@ -1,0 +1,15 @@
+{
+  "name": "mcaffeine-po-approval-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PEP Brands (mCaffeine / HYPHEN) Purchase Order Management and Approval System",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend run start",
+    "db:init": "npm --prefix backend run db:init",
+    "db:seed": "npm --prefix backend run db:seed",
+    "test": "npm --prefix backend test"
+  }
+}
