@@ -114,7 +114,6 @@ describe('PDF Extraction Engine (L1 & L2 + Garbled Detection)', () => {
     expect(garbledTextCheck.readable).toBe(false);
 
     const scanLikePdf = await createPdfBuffer((doc) => {
-      // No text layer (image/blank)
       doc.rect(50, 50, 200, 100).stroke();
     });
 
@@ -124,5 +123,44 @@ describe('PDF Extraction Engine (L1 & L2 + Garbled Detection)', () => {
     expect(result.message).toBe(UNREADABLE_PDF_MESSAGE);
     expect(result.extracted.po_number).toBe('');
     expect(result.extracted.line_items).toEqual([]);
+  });
+
+  it('handles official sample layouts: two-column Vendor/Delivery row, wrapped MC-027, and exact garbled text', async () => {
+    const sample1Buf = await createPdfBuffer((doc) => {
+      doc.font('Courier').fontSize(10);
+      doc.text('PEP BRANDS PVT. LTD.');
+      doc.text('PURCHASE ORDER');
+      doc.text('PO Number : PO-2026-001        PO Date : 15-11-2026');
+      doc.text('Vendor    : ABC Industries     Delivery : Bhiwandi Warehouse');
+      doc.text('SKU      Description                               Qty   Unit Price    Amount');
+      doc.text('MC-001   Body Wash 200ml                           500   INR 120.00    INR 60,000.00');
+      doc.text('MC-014   Coffee Face Scrub 100g                    300   INR 95.00     INR 28,500.00');
+      doc.text('HY-203   Sunscreen SPF50 50ml                      200   INR 180.00    INR 36,000.00');
+      doc.text('MC-027   Coffee Body Scrub with Arabica Extract    150   INR 210.00    INR 31,500.00');
+      doc.text('         and Walnut Shell 250g');
+      doc.text('HY-118   Vitamin C Face Serum 30ml                 400   INR 245.50    INR 98,200.00');
+      doc.text('PO TOTAL : INR 2,54,200.00');
+      doc.text('Terms: Prices are inclusive of freight.');
+    });
+
+    const res1 = await extractPOFromPdfBuffer(sample1Buf);
+    expect(res1.readable).toBe(true);
+    expect(res1.extracted.po_number).toBe('PO-2026-001');
+    expect(res1.extracted.po_date).toBe('2026-11-15');
+    expect(res1.extracted.vendor_name).toBe('ABC Industries');
+    expect(res1.extracted.po_total).toBe(25420000);
+    expect(res1.extracted.line_items).toHaveLength(5);
+    expect(res1.extracted.line_items[3].description).toBe(
+      'Coffee Body Scrub with Arabica Extract and Walnut Shell 250g'
+    );
+    expect(res1.validation.valid).toBe(true);
+
+    const garbledSample = [
+      '×¸÷ ¿«°×¦¶ U«¿¦®¸÷¿°§¯ ×C±¿§¨°¤¤¦ ¶÷¯°·¨¨¸ «¬¬Y¶',
+      '·A÷¤¶T¨© ¯±¶§® ´¸÷ ÷¶©®®«×¶T¦¦ ¯¶»«C »§¬§ ¸¦´©©K¿©¤´',
+      '¦§°§×¦X© ±»NA÷ ¶¤§¨ N¶W¸×¿§®',
+      'D»¤ ©¬±¸ ®¯·¬ M±©¦ ¯¨¯N¿±¸¦¦¯° ÷©¬ ¯©¨× ´V»¤×«'
+    ].join('\n');
+    expect(assessTextReadability(garbledSample).readable).toBe(false);
   });
 });

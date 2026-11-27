@@ -181,9 +181,9 @@ function extractVendorName(lines) {
     );
     if (match) {
       let candidate = match[1].trim();
-      // Strip trailing right-side column fields if merged on same row
+      // Strip trailing right-side column fields if merged on same row (e.g. Delivery :, Payment :, PO Date :)
       candidate = candidate
-        .split(/\s{2,}(?:PO\s*Date|Order\s*Date|Date|PO\s*Number|Order\s*No)/i)[0]
+        .split(/\s+(?:Delivery|Payment|PO\s*Date|Order\s*Date|Date|PO\s*Number|Order\s*No)\s*[:\-]/i)[0]
         .trim();
       if (candidate) return candidate;
       if (i + 1 < lines.length) {

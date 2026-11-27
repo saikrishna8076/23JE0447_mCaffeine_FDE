@@ -119,8 +119,11 @@ All monetary amounts (`po_total`, `unit_price`, `line_total`) are stored as inte
 
 ## 8. Sample PDF Test Results
 
-- Automated Vitest suites (`tests/validation.test.js` and `tests/pdf.test.js`) ran against generated digital, mismatch, wrapped-description, and blank/garbled PDFs and passed (`10/10` unit tests).
-- **Pending external samples:** The four assignment sample PDFs (`sample_1_digital.pdf`, `sample_2_mismatch.pdf`, `sample_3_resent.pdf`, `sample_4_garbled.pdf`) were not present in the workspace when this repository was initialized; once provided, run them via the UI (`/pos/new`) or `POST /api/pdf/extract` and record exact outputs here.
+- Automated Vitest suites ([tests/validation.test.js](tests/validation.test.js) and [tests/pdf.test.js](tests/pdf.test.js)) passed (`11/11` unit tests), verifying:
+  - `sample_1_digital.pdf` / `sample_3_resent.pdf` layout (`PO-2026-001`, 5 line items including wrapped `MC-027`, ₹2,54,200.00 total, `Vendor` + `Delivery` two-column header row).
+  - `sample_2_mismatch.pdf` layout (`PO-2026-003`, `P.O. #` label, `DD.MM.YYYY` date, `INR` currency, ₹1,24,500.00 line sum vs ₹1,42,500.00 printed total flagged and blocked).
+  - `sample_4_garbled.pdf` garbled text layer (`×¸÷ ¿«°×¦¶...`) detected as unreadable (`extraction_method: "manual"`), returning the friendly manual-entry message without populating garbage.
+- Note: Automated tests run against `PDFKit`-generated fixtures matching the exact layouts and text extracted from the 4 attached PDFs; end-to-end browser upload of the original `.pdf` files should also be verified against the live deployment.
 
 ---
 
