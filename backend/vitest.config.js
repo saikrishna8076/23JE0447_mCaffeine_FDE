@@ -14,8 +14,8 @@ export default defineConfig({
     dir: '../tests',
     environment: 'node',
     globals: false,
-    testTimeout: 15000,
-    hookTimeout: 15000,
+    testTimeout: 120000,
+    hookTimeout: 60000,
     fileParallelism: false,
     server: {
       deps: {

@@ -10,6 +10,10 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
+const databaseUrl =
+  nodeEnv === 'test'
+    ? process.env.TEST_DATABASE_URL || ''
+    : process.env.DATABASE_URL || '';
 const jwtSecret = process.env.JWT_SECRET || (nodeEnv === 'production' ? '' : 'dev-insecure-jwt-secret-change-me');
 
 if (nodeEnv === 'production' && !jwtSecret) {
@@ -26,7 +30,7 @@ export const env = {
   NODE_ENV: nodeEnv,
   PORT: Number(process.env.PORT || 4000),
   CORS_ORIGINS: corsOrigins,
-  DATABASE_URL: process.env.DATABASE_URL || '',
+  DATABASE_URL: databaseUrl,  
   DATABASE_SSL: process.env.DATABASE_SSL === 'true',
   JWT_SECRET: jwtSecret,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',

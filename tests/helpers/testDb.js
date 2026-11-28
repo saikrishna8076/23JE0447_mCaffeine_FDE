@@ -10,12 +10,21 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export function isDbConfiguredForTests() {
-  return Boolean(process.env.TEST_DATABASE_URL || process.env.DATABASE_URL);
+  return Boolean(process.env.TEST_DATABASE_URL);
 }
 
 export async function setupTestDatabase() {
-  if (process.env.TEST_DATABASE_URL && !process.env.DATABASE_URL) {
-    process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+    if (
+    process.env.NODE_ENV !== 'test' ||
+    !process.env.TEST_DATABASE_URL ||
+    (
+      process.env.TEST_DATABASE_URL === process.env.DATABASE_URL &&
+      process.env.ALLOW_DESTRUCTIVE_TESTS !== 'true'
+    )
+  ) {
+    throw new Error(
+      'A separate test database or explicit permission is required.'
+    );
   }
   const schemaPath = path.resolve(__dirname, '../../database/schema.sql');
   const sql = await fs.readFile(schemaPath, 'utf8');
